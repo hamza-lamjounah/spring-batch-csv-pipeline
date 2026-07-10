@@ -1,4 +1,4 @@
-package com.ftth.batch.listener;
+package com.dataprocessor.batch.listener;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -6,15 +6,15 @@ import org.springframework.batch.core.SkipListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.ftth.batch.data.FtthPoint;
-import com.ftth.batch.dto.FtthLine;
-import com.ftth.batch.processor.FtthValidationException;
-import com.ftth.batch.service.ErrorCode;
+import com.dataprocessor.batch.data.ImportRecord;
+import com.dataprocessor.batch.dto.CsvLine;
+import com.dataprocessor.batch.processor.ValidationException;
+import com.dataprocessor.batch.service.ErrorCode;
 
 @Component
-public class FtthSkipListener implements SkipListener<FtthLine, FtthPoint> {
+public class BatchSkipListener implements SkipListener<CsvLine, ImportRecord> {
 
-    private static final Logger LOG = LoggerFactory.getLogger(FtthSkipListener.class);
+    private static final Logger LOG = LoggerFactory.getLogger(BatchSkipListener.class);
 
     @Autowired
     private ProcessingContext context;
@@ -23,8 +23,8 @@ public class FtthSkipListener implements SkipListener<FtthLine, FtthPoint> {
     public void onSkipInRead(Throwable t) {
         LOG.warn("Skipped in READ: {}", t.getMessage());
 
-        if (t instanceof FtthValidationException) {
-            FtthValidationException ex = (FtthValidationException) t;
+        if (t instanceof ValidationException) {
+            ValidationException ex = (ValidationException) t;
             String sourceFile = ex.getSourceFileName();
             if (sourceFile == null) {
                 return;
@@ -52,12 +52,12 @@ public class FtthSkipListener implements SkipListener<FtthLine, FtthPoint> {
     }
 
     @Override
-    public void onSkipInProcess(FtthLine item, Throwable t) {
+    public void onSkipInProcess(CsvLine item, Throwable t) {
         String errorCode;
         String message;
 
-        if (t instanceof FtthValidationException) {
-            FtthValidationException ex = (FtthValidationException) t;
+        if (t instanceof ValidationException) {
+            ValidationException ex = (ValidationException) t;
             errorCode = ex.getErrorCode();
             message = ex.getMessage();
         } else {
@@ -79,7 +79,7 @@ public class FtthSkipListener implements SkipListener<FtthLine, FtthPoint> {
     }
 
     @Override
-    public void onSkipInWrite(FtthPoint item, Throwable t) {
+    public void onSkipInWrite(ImportRecord item, Throwable t) {
         LOG.warn("Skipped in WRITE: {} | value={} | error={}",
                 item.getCode(), item.getValueVarchar(), t.getMessage());
 

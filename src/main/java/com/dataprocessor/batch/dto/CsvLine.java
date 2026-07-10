@@ -1,12 +1,12 @@
-package com.ftth.batch.dto;
+package com.dataprocessor.batch.dto;
 
-public class FtthLine {
+public class CsvLine {
 
     private String value;
     private String codeType;
     private String sourceFileName;
 
-    public FtthLine(String value, String codeType, String sourceFileName) {
+    public CsvLine(String value, String codeType, String sourceFileName) {
         this.value = value;
         this.codeType = codeType;
         this.sourceFileName = sourceFileName;

@@ -1,4 +1,4 @@
-package com.ftth.batch.reader;
+package com.dataprocessor.batch.reader;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -9,14 +9,14 @@ import org.springframework.batch.item.ItemReader;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.ftth.batch.dto.FtthLine;
-import com.ftth.batch.processor.FtthValidationException;
-import com.ftth.batch.service.ErrorCode;
+import com.dataprocessor.batch.dto.CsvLine;
+import com.dataprocessor.batch.processor.ValidationException;
+import com.dataprocessor.batch.service.ErrorCode;
 
 @Component
-public class FtthFileReader implements ItemReader<FtthLine> {
+public class CsvFileReader implements ItemReader<CsvLine> {
 
-    private static final Logger LOG = LoggerFactory.getLogger(FtthFileReader.class);
+    private static final Logger LOG = LoggerFactory.getLogger(CsvFileReader.class);
 
     private static final String PREFIX_PC = "PC";
     private static final String PREFIX_PM = "PM";
@@ -33,7 +33,7 @@ public class FtthFileReader implements ItemReader<FtthLine> {
     private boolean fileHasBadLines;
     private boolean fileHasAnyLine;
 
-    public FtthFileReader(
+    public CsvFileReader(
             @Value("${batch.local.import.folder}") String importFolder,
             @Value("${ligne.separator}") String separator) {
         this.separator = separator;
@@ -53,7 +53,7 @@ public class FtthFileReader implements ItemReader<FtthLine> {
     }
 
     @Override
-    public FtthLine read() throws Exception {
+    public CsvLine read() throws Exception {
         while (currentFileIndex < files.length) {
             if (currentValidLines == null) {
                 loadCurrentFile();
@@ -62,7 +62,7 @@ public class FtthFileReader implements ItemReader<FtthLine> {
             while (currentLineIndex < currentValidLines.size()) {
                 String value = currentValidLines.get(currentLineIndex);
                 currentLineIndex++;
-                return new FtthLine(value, currentCodeType, currentFileName);
+                return new CsvLine(value, currentCodeType, currentFileName);
             }
 
             finalizeCurrentFile();
@@ -102,7 +102,7 @@ public class FtthFileReader implements ItemReader<FtthLine> {
             if (trimmed.isEmpty()) {
                 fileHasAnyLine = true;
                 fileHasBadLines = true;
-                throw new FtthValidationException(
+                throw new ValidationException(
                         ErrorCode.FORMAT_LIGNE_INCORRECTE.name(),
                         ErrorCode.FORMAT_LIGNE_INCORRECTE.getMessage(),
                         currentFileName,
@@ -113,7 +113,7 @@ public class FtthFileReader implements ItemReader<FtthLine> {
 
             if (!trimmed.endsWith(separator)) {
                 fileHasBadLines = true;
-                throw new FtthValidationException(
+                throw new ValidationException(
                         ErrorCode.FORMAT_LIGNE_INCORRECTE.name(),
                         ErrorCode.FORMAT_LIGNE_INCORRECTE.getMessage(),
                         currentFileName,
@@ -123,7 +123,7 @@ public class FtthFileReader implements ItemReader<FtthLine> {
             String withoutSep = trimmed.substring(0, trimmed.length() - 1);
             if (withoutSep.contains(separator)) {
                 fileHasBadLines = true;
-                throw new FtthValidationException(
+                throw new ValidationException(
                         ErrorCode.FORMAT_LIGNE_INCORRECTE.name(),
                         ErrorCode.FORMAT_LIGNE_INCORRECTE.getMessage(),
                         currentFileName,
@@ -133,7 +133,7 @@ public class FtthFileReader implements ItemReader<FtthLine> {
             String value = withoutSep.trim();
             if (value.isEmpty()) {
                 fileHasBadLines = true;
-                throw new FtthValidationException(
+                throw new ValidationException(
                         ErrorCode.FORMAT_LIGNE_INCORRECTE.name(),
                         ErrorCode.FORMAT_LIGNE_INCORRECTE.getMessage(),
                         currentFileName,
@@ -147,12 +147,12 @@ public class FtthFileReader implements ItemReader<FtthLine> {
     private void finalizeCurrentFile() {
         if (!fileHasAnyLine && currentCodeType != null) {
             try {
-                throw new FtthValidationException(
+                throw new ValidationException(
                         ErrorCode.FORMAT_FICHIER_INCORRECTE.name(),
                         ErrorCode.FORMAT_FICHIER_INCORRECTE.getMessage(),
                         currentFileName,
                         currentFileName);
-            } catch (FtthValidationException e) {
+            } catch (ValidationException e) {
                 LOG.warn("Empty file detected: {}", currentFileName);
             }
         }

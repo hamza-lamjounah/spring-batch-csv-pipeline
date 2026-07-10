@@ -1,4 +1,4 @@
-package com.ftth.batch.listener;
+package com.dataprocessor.batch.listener;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -9,14 +9,13 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.JobExecutionListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.ftth.batch.service.FileHelperService;
+import com.dataprocessor.batch.service.FileHelperService;
 
 @Component
 public class JobCompletionListener implements JobExecutionListener {
@@ -41,7 +40,7 @@ public class JobCompletionListener implements JobExecutionListener {
     @Override
     public void beforeJob(JobExecution jobExecution) {
         LOG.info("========================================");
-        LOG.info("Job started: ftthPointImportJob");
+        LOG.info("Job started: dataImportJob");
         LOG.info("========================================");
     }
 

@@ -1,18 +1,18 @@
-package com.ftth.batch.data;
+package com.dataprocessor.batch.data;
 
 import java.io.Serializable;
 
-public class FtthPointPK implements Serializable {
+public class ImportRecordPK implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     private String code;
     private String valueVarchar;
 
-    public FtthPointPK() {
+    public ImportRecordPK() {
     }
 
-    public FtthPointPK(String code, String valueVarchar) {
+    public ImportRecordPK(String code, String valueVarchar) {
         this.code = code;
         this.valueVarchar = valueVarchar;
     }
@@ -35,7 +35,7 @@ public class FtthPointPK implements Serializable {
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
-        FtthPointPK other = (FtthPointPK) obj;
+        ImportRecordPK other = (ImportRecordPK) obj;
         if (code == null) {
             if (other.code != null) return false;
         } else if (!code.equals(other.code))

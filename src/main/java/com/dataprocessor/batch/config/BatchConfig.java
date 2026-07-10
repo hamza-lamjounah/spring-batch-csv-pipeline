@@ -1,4 +1,4 @@
-package com.ftth.batch.config;
+package com.dataprocessor.batch.config;
 
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
@@ -13,28 +13,28 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 
-import com.ftth.batch.data.FtthPoint;
-import com.ftth.batch.dto.FtthLine;
-import com.ftth.batch.listener.FtthSkipListener;
-import com.ftth.batch.listener.JobCompletionListener;
-import com.ftth.batch.processor.FtthLineProcessor;
-import com.ftth.batch.reader.FtthFileReader;
-import com.ftth.batch.writer.FtthPointWriter;
+import com.dataprocessor.batch.data.ImportRecord;
+import com.dataprocessor.batch.dto.CsvLine;
+import com.dataprocessor.batch.listener.BatchSkipListener;
+import com.dataprocessor.batch.listener.JobCompletionListener;
+import com.dataprocessor.batch.processor.LineProcessor;
+import com.dataprocessor.batch.reader.CsvFileReader;
+import com.dataprocessor.batch.writer.RecordWriter;
 
 @Configuration
 @PropertySource("classpath:batch.properties")
 public class BatchConfig {
 
-    private final FtthFileReader reader;
-    private final FtthLineProcessor processor;
-    private final FtthPointWriter writer;
-    private final FtthSkipListener skipListener;
+    private final CsvFileReader reader;
+    private final LineProcessor processor;
+    private final RecordWriter writer;
+    private final BatchSkipListener skipListener;
     private final JobCompletionListener jobListener;
 
-    public BatchConfig(FtthFileReader reader,
-                       FtthLineProcessor processor,
-                       FtthPointWriter writer,
-                       FtthSkipListener skipListener,
+    public BatchConfig(CsvFileReader reader,
+                       LineProcessor processor,
+                       RecordWriter writer,
+                       BatchSkipListener skipListener,
                        JobCompletionListener jobListener) {
         this.reader = reader;
         this.processor = processor;
@@ -57,18 +57,18 @@ public class BatchConfig {
     }
 
     @Bean
-    public Job ftthPointImportJob(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
-        return new JobBuilder("ftthPointImportJob", jobRepository)
+    public Job dataImportJob(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
+        return new JobBuilder("dataImportJob", jobRepository)
                 .incrementer(new org.springframework.batch.core.launch.support.RunIdIncrementer())
                 .listener(jobListener)
-                .start(ftthStep(jobRepository, transactionManager))
+                .start(importStep(jobRepository, transactionManager))
                 .build();
     }
 
     @Bean
-    public Step ftthStep(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
-        return new StepBuilder("importFtthPointStep", jobRepository)
-                .<FtthLine, FtthPoint>chunk(10, transactionManager)
+    public Step importStep(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
+        return new StepBuilder("importStep", jobRepository)
+                .<CsvLine, ImportRecord>chunk(10, transactionManager)
                 .reader(reader)
                 .processor(processor)
                 .writer(writer)

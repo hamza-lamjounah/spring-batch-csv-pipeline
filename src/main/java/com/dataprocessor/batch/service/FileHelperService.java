@@ -1,4 +1,4 @@
-package com.ftth.batch.service;
+package com.dataprocessor.batch.service;
 
 import java.io.BufferedWriter;
 import java.io.File;

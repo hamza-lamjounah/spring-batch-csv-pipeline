@@ -24,7 +24,7 @@
         </rollingPolicy>
     </appender>
 
-    <logger name="com.ftth.batch" level="info" additivity="false">
+    <logger name="com.dataprocessor.batch" level="info" additivity="false">
         <appender-ref ref="STDOUT" />
         <appender-ref ref="FILE-AUDIT" />
     </logger>

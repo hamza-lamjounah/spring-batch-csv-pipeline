@@ -1,6 +1,6 @@
-package com.ftth.batch.processor;
+package com.dataprocessor.batch.processor;
 
-public class FtthValidationException extends RuntimeException {
+public class ValidationException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
@@ -8,11 +8,11 @@ public class FtthValidationException extends RuntimeException {
     private final String sourceFileName;
     private final String rawValue;
 
-    public FtthValidationException(String errorCode, String message) {
+    public ValidationException(String errorCode, String message) {
         this(errorCode, message, null, null);
     }
 
-    public FtthValidationException(String errorCode, String message, String sourceFileName, String rawValue) {
+    public ValidationException(String errorCode, String message, String sourceFileName, String rawValue) {
         super(message);
         this.errorCode = errorCode;
         this.sourceFileName = sourceFileName;

@@ -11,13 +11,13 @@
         <version>3.5.15</version>
     </parent>
 
-    <groupId>com.ftth</groupId>
-    <artifactId>ftth-batch-processor</artifactId>
+    <groupId>com.dataprocessor</groupId>
+    <artifactId>csv-batch-processor</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>FTTH Batch Processor</name>
-    <description>Spring Batch application for FTTH point eligibility data import and validation</description>
+    <name>CSV Batch Processor</name>
+    <description>Spring Batch application for CSV data import, validation and processing</description>
 
     <properties>
         <java.version>17</java.version>

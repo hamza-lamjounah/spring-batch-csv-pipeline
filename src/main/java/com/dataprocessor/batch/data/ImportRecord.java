@@ -1,4 +1,4 @@
-package com.ftth.batch.data;
+package com.dataprocessor.batch.data;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -7,9 +7,9 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "FTTH_POINT")
-@IdClass(FtthPointPK.class)
-public class FtthPoint {
+@Table(name = "IMPORT_RECORD")
+@IdClass(ImportRecordPK.class)
+public class ImportRecord {
 
     @Id
     @Column(name = "CODE")
@@ -19,10 +19,10 @@ public class FtthPoint {
     @Column(name = "VALUE_VARCHAR")
     private String valueVarchar;
 
-    public FtthPoint() {
+    public ImportRecord() {
     }
 
-    public FtthPoint(String code, String valueVarchar) {
+    public ImportRecord(String code, String valueVarchar) {
         this.code = code;
         this.valueVarchar = valueVarchar;
     }
