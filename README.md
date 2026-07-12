@@ -86,8 +86,8 @@ PC21260000V;
 ```
 
 Files are classified by prefix:
-- `PC*.csv` → List Point Collecte
-- `PM*.csv` → List Point Mutualisation
+- `PC*.csv` → Category A
+- `PM*.csv` → Category B
 
 ### Validation Rules
 
