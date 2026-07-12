@@ -14,6 +14,11 @@ Thumbs.db
 # Logs
 WORK/log/
 
+# Runtime data (output, archive, input CSV)
+WORK/OUT/
+WORK/in/archive/
+WORK/in/*.csv
+
 # Compiled classes
 *.class
 

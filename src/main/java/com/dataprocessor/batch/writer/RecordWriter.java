@@ -30,11 +30,8 @@ public class RecordWriter implements ItemWriter<ImportRecord> {
 
         for (ImportRecord entity : chunk.getItems()) {
             String line = entity.getValueVarchar() + ";OK";
-            if (entity.getCode().contains("COLLECTE")) {
-                context.addPcOk(line);
-            } else {
-                context.addPmOk(line);
-            }
+            String fileName = entity.getSourceFileName();
+            context.addOk(fileName, line);
         }
     }
 }

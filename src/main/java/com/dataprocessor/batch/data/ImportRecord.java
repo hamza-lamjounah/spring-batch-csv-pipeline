@@ -19,16 +19,22 @@ public class ImportRecord {
     @Column(name = "VALUE_VARCHAR")
     private String valueVarchar;
 
+    @Column(name = "SOURCE_FILE")
+    private String sourceFileName;
+
     public ImportRecord() {
     }
 
-    public ImportRecord(String code, String valueVarchar) {
+    public ImportRecord(String code, String valueVarchar, String sourceFileName) {
         this.code = code;
         this.valueVarchar = valueVarchar;
+        this.sourceFileName = sourceFileName;
     }
 
     public String getCode() { return code; }
     public void setCode(String code) { this.code = code; }
     public String getValueVarchar() { return valueVarchar; }
     public void setValueVarchar(String valueVarchar) { this.valueVarchar = valueVarchar; }
+    public String getSourceFileName() { return sourceFileName; }
+    public void setSourceFileName(String sourceFileName) { this.sourceFileName = sourceFileName; }
 }

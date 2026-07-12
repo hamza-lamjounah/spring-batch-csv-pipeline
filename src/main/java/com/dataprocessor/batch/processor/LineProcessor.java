@@ -35,6 +35,6 @@ public class LineProcessor implements ItemProcessor<CsvLine, ImportRecord> {
         }
 
         LOG.debug("Validated OK: {} -> {}", item.getValue(), item.getCodeType());
-        return new ImportRecord(item.getCodeType(), item.getValue());
+        return new ImportRecord(item.getCodeType(), item.getValue(), item.getSourceFileName());
     }
 }

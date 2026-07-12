@@ -19,6 +19,10 @@ public class FileHelperService {
     private static final Charset ENCODING = Charset.forName("ISO-8859-1");
 
     public void exportFile(List<String> lines, File file) {
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
         if (file.exists()) {
             file.delete();
         }

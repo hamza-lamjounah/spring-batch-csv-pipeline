@@ -39,15 +39,10 @@ public class BatchSkipListener implements SkipListener<CsvLine, ImportRecord> {
                 message = errorCode;
             }
 
-            String targetList = sourceFile.startsWith("PC") ? "PC" : "PM";
             String rawValue = ex.getRawValue();
             String line = (rawValue != null ? rawValue : sourceFile) + ";" + message;
 
-            if ("PC".equals(targetList)) {
-                context.addPcKo(line);
-            } else {
-                context.addPmKo(line);
-            }
+            context.addKo(sourceFile, line);
         }
     }
 
@@ -68,14 +63,8 @@ public class BatchSkipListener implements SkipListener<CsvLine, ImportRecord> {
         LOG.warn("Skipped in PROCESS: {} | value={} | file={}",
                 errorCode, item.getValue(), item.getSourceFileName());
 
-        String targetList = item.getSourceFileName().startsWith("PC") ? "PC" : "PM";
         String line = item.getValue() + ";" + message;
-
-        if ("PC".equals(targetList)) {
-            context.addPcKo(line);
-        } else {
-            context.addPmKo(line);
-        }
+        context.addKo(item.getSourceFileName(), line);
     }
 
     @Override
@@ -83,13 +72,7 @@ public class BatchSkipListener implements SkipListener<CsvLine, ImportRecord> {
         LOG.warn("Skipped in WRITE: {} | value={} | error={}",
                 item.getCode(), item.getValueVarchar(), t.getMessage());
 
-        String targetList = item.getCode().contains("COLLECTE") ? "PC" : "PM";
         String line = item.getValueVarchar() + ";" + ErrorCode.DATABASE_ERROR.getMessage();
-
-        if ("PC".equals(targetList)) {
-            context.addPcKo(line);
-        } else {
-            context.addPmKo(line);
-        }
+        context.addKo(item.getSourceFileName(), line);
     }
 }

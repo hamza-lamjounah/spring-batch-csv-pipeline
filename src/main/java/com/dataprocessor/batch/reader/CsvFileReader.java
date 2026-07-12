@@ -2,6 +2,7 @@ package com.dataprocessor.batch.reader;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,11 +27,12 @@ public class CsvFileReader implements ItemReader<CsvLine> {
     private final String separator;
     private File[] files;
     private int currentFileIndex;
-    private java.util.List<String> currentValidLines;
-    private int currentLineIndex;
+    private List<String> currentValidLines;
+    private List<String> currentBadLines;
+    private int currentValidLineIndex;
+    private int currentBadLineIndex;
     private String currentFileName;
     private String currentCodeType;
-    private boolean fileHasBadLines;
     private boolean fileHasAnyLine;
 
     public CsvFileReader(
@@ -38,18 +40,18 @@ public class CsvFileReader implements ItemReader<CsvLine> {
             @Value("${ligne.separator}") String separator) {
         this.separator = separator;
         File dir = new File(importFolder);
-        if (dir.exists() && dir.isDirectory()) {
-            this.files = dir.listFiles(f -> !f.isDirectory()
-                    && !f.getName().endsWith("_read")
-                    && f.getName().endsWith(".csv"));
-        } else {
-            this.files = new File[0];
+        if (!dir.exists()) {
+            dir.mkdirs();
         }
+        this.files = dir.listFiles(f -> !f.isDirectory()
+                && !f.getName().endsWith("_read")
+                && f.getName().endsWith(".csv"));
         if (this.files == null) {
             this.files = new File[0];
         }
         this.currentFileIndex = 0;
-        this.currentLineIndex = 0;
+        this.currentValidLineIndex = 0;
+        this.currentBadLineIndex = 0;
     }
 
     @Override
@@ -59,38 +61,57 @@ public class CsvFileReader implements ItemReader<CsvLine> {
                 loadCurrentFile();
             }
 
-            while (currentLineIndex < currentValidLines.size()) {
-                String value = currentValidLines.get(currentLineIndex);
-                currentLineIndex++;
+            while (currentValidLineIndex < currentValidLines.size()) {
+                String value = currentValidLines.get(currentValidLineIndex);
+                currentValidLineIndex++;
                 return new CsvLine(value, currentCodeType, currentFileName);
+            }
+
+            while (currentBadLineIndex < currentBadLines.size()) {
+                String badValue = currentBadLines.get(currentBadLineIndex);
+                currentBadLineIndex++;
+                throw new ValidationException(
+                        ErrorCode.FORMAT_LIGNE_INCORRECTE.name(),
+                        ErrorCode.FORMAT_LIGNE_INCORRECTE.getMessage(),
+                        currentFileName,
+                        badValue);
             }
 
             finalizeCurrentFile();
             currentValidLines = null;
+            currentBadLines = null;
             currentFileIndex++;
         }
 
         return null;
     }
 
-    private void loadCurrentFile() throws Exception {
+    private void loadCurrentFile() {
         File file = files[currentFileIndex];
         currentFileName = file.getName();
         currentCodeType = resolveCodeType(currentFileName);
         currentValidLines = new ArrayList<>();
-        currentLineIndex = 0;
-        fileHasBadLines = false;
+        currentBadLines = new ArrayList<>();
+        currentValidLineIndex = 0;
+        currentBadLineIndex = 0;
         fileHasAnyLine = false;
 
         if (currentCodeType == null) {
             LOG.warn("Skipping file with invalid name: {}", currentFileName);
             finalizeCurrentFile();
             currentValidLines = new ArrayList<>();
+            currentBadLines = new ArrayList<>();
             return;
         }
 
-        java.util.List<String> rawLines = java.nio.file.Files.readAllLines(
-                file.toPath(), java.nio.charset.Charset.forName("ISO-8859-1"));
+        List<String> rawLines;
+        try {
+            rawLines = java.nio.file.Files.readAllLines(
+                    file.toPath(), java.nio.charset.Charset.forName("ISO-8859-1"));
+        } catch (java.io.IOException e) {
+            LOG.error("Cannot read file {}: {}", currentFileName, e.getMessage());
+            return;
+        }
 
         for (String rawLine : rawLines) {
             String trimmed = rawLine.trim();
@@ -99,49 +120,35 @@ public class CsvFileReader implements ItemReader<CsvLine> {
                 continue;
             }
 
-            if (trimmed.isEmpty()) {
-                fileHasAnyLine = true;
-                fileHasBadLines = true;
-                throw new ValidationException(
-                        ErrorCode.FORMAT_LIGNE_INCORRECTE.name(),
-                        ErrorCode.FORMAT_LIGNE_INCORRECTE.getMessage(),
-                        currentFileName,
-                        "");
-            }
-
             fileHasAnyLine = true;
 
+            if (trimmed.isEmpty()) {
+                currentBadLines.add("");
+                continue;
+            }
+
             if (!trimmed.endsWith(separator)) {
-                fileHasBadLines = true;
-                throw new ValidationException(
-                        ErrorCode.FORMAT_LIGNE_INCORRECTE.name(),
-                        ErrorCode.FORMAT_LIGNE_INCORRECTE.getMessage(),
-                        currentFileName,
-                        trimmed);
+                currentBadLines.add(trimmed);
+                continue;
             }
 
             String withoutSep = trimmed.substring(0, trimmed.length() - 1);
             if (withoutSep.contains(separator)) {
-                fileHasBadLines = true;
-                throw new ValidationException(
-                        ErrorCode.FORMAT_LIGNE_INCORRECTE.name(),
-                        ErrorCode.FORMAT_LIGNE_INCORRECTE.getMessage(),
-                        currentFileName,
-                        trimmed);
+                currentBadLines.add(trimmed);
+                continue;
             }
 
             String value = withoutSep.trim();
             if (value.isEmpty()) {
-                fileHasBadLines = true;
-                throw new ValidationException(
-                        ErrorCode.FORMAT_LIGNE_INCORRECTE.name(),
-                        ErrorCode.FORMAT_LIGNE_INCORRECTE.getMessage(),
-                        currentFileName,
-                        trimmed);
+                currentBadLines.add(trimmed);
+                continue;
             }
 
             currentValidLines.add(value);
         }
+
+        LOG.info("File {} loaded: {} valid lines, {} bad lines",
+                currentFileName, currentValidLines.size(), currentBadLines.size());
     }
 
     private void finalizeCurrentFile() {

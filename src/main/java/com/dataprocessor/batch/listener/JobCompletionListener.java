@@ -51,21 +51,25 @@ public class JobCompletionListener implements JobExecutionListener {
 
         String dateStr = new SimpleDateFormat("ddMMyyyy_HHmm").format(new Date());
 
-        writeFile("PC", "_RESULTAT_", dateStr, context.getPcOk());
-        writeFile("PC", "_REJ_", dateStr, context.getPcKo());
-        writeFile("PM", "_RESULTAT_", dateStr, context.getPmOk());
-        writeFile("PM", "_REJ_", dateStr, context.getPmKo());
+        for (String fileName : context.getAllFileNames()) {
+            String baseName = fileName.replace(".csv", "");
 
-        LOG.info("PC OK: {} | PC KO: {} | PM OK: {} | PM KO: {}",
-                context.getPcOk().size(), context.getPcKo().size(),
-                context.getPmOk().size(), context.getPmKo().size());
+            List<String> okLines = context.getOk(fileName);
+            List<String> koLines = context.getKo(fileName);
+
+            writeFile(baseName + "_RESULTAT_" + dateStr + ".csv", okLines);
+            writeFile(baseName + "_REJ_" + dateStr + ".csv", koLines);
+
+            LOG.info("{} -> OK: {} | KO: {}", fileName, okLines.size(), koLines.size());
+        }
+
         LOG.info("========================================");
 
         archiveInputFiles();
     }
 
-    private void writeFile(String prefix, String type, String dateStr, List<String> lines) {
-        File out = new File(exportResultFolder + prefix + type + dateStr + ".csv");
+    private void writeFile(String outputFileName, List<String> lines) {
+        File out = new File(exportResultFolder + outputFileName);
         fileHelperService.exportFile(lines != null ? lines : new java.util.ArrayList<>(), out);
         LOG.info("Written: {}", out.getAbsolutePath());
     }
