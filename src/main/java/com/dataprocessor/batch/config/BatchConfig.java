@@ -72,16 +72,6 @@ public class BatchConfig {
         return launcher;
     }
 
-    /**
-     * JOB: dataImportJob
-     *
-     * Flow: importStep --> enrichStep --> reportStep --> cleanupStep
-     *
-     * Concept: Flow conditionnel avec .on("COMPLETED").to(nextStep)
-     *   - Chaque step est execute sequentiellement
-     *   - Si un step echoue, le job s'arrete
-     *   - Les steps se transmettent des donnees via l'ExecutionContext
-     */
     @Bean
     public Job dataImportJob(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
         return new JobBuilder("dataImportJob", jobRepository)
@@ -107,15 +97,6 @@ public class BatchConfig {
                 .build();
     }
 
-    /**
-     * STEP 1: importStep (Chunk-oriented)
-     *
-     * Concept: Chunk processing
-     *   - Reader: lit les fichiers CSV ligne par ligne
-     *   - Processor: valide et transforme chaque ligne
-     *   - Writer: ecrit un chunk de 10 items en base
-     *   - Skip: tolere jusqu'a 100 erreurs
-     */
     @Bean
     public Step importStep(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
         return new StepBuilder("importStep", jobRepository)
@@ -131,15 +112,6 @@ public class BatchConfig {
                 .build();
     }
 
-    /**
-     * STEP 2: enrichStep (Tasklet)
-     *
-     * Concept: Tasklet
-     *   - Execute tout en une seule methode
-     *   - Lit les records importes depuis la DB
-     *   - Les enrichit avec des metadata
-     *   - Stocke les resultats dans une nouvelle table
-     */
     @Bean
     public Step enrichStep(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
         return new StepBuilder("enrichStep", jobRepository)
@@ -148,14 +120,6 @@ public class BatchConfig {
                 .build();
     }
 
-    /**
-     * STEP 3: reportStep (Tasklet)
-     *
-     * Concept: Tasklet + ecriture fichier
-     *   - Genere un rapport de synthese
-     *   - Utilise l'ExecutionContext pour lire les resultats des steps precedents
-     *   - Ecrit le rapport dans WORK/OUT/
-     */
     @Bean
     public Step reportStep(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
         return new StepBuilder("reportStep", jobRepository)
@@ -164,14 +128,6 @@ public class BatchConfig {
                 .build();
     }
 
-    /**
-     * STEP 4: cleanupStep (Tasklet)
-     *
-     * Concept: Tasklet final + resume
-     *   - Affiche le resume complet du traitement
-     *   - Lit les compteurs depuis le JobExecutionContext
-     *   - Derniere etape du pipeline
-     */
     @Bean
     public Step cleanupStep(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
         return new StepBuilder("cleanupStep", jobRepository)

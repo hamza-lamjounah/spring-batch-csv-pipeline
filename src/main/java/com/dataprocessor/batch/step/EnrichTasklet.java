@@ -18,18 +18,6 @@ import com.dataprocessor.batch.data.EnrichedRecordRepository;
 import com.dataprocessor.batch.data.ImportRecord;
 import com.dataprocessor.batch.data.ImportRecordRepository;
 
-/**
- * STEP 2 - ENRICHISSEMENT DES DONNEES
- *
- * Concept: Tasklet (contrairement au chunk-oriented du Step 1)
- *   - Un Tasklet execute tout le traitement en une seule methode execute()
- *   - Ideal pour des operations globales : mise a jour, calcul, nettoyage
- *   - Retourne RepeatStatus.FINISHED quand c'est termine
- *
- * Ce step lit toutes les ImportRecord depuis la DB, les enrichit
- * avec des metadata (category, date, statut) et les sauvegarde
- * dans une nouvelle table ENRICHED_RECORD.
- */
 @Component
 public class EnrichTasklet implements Tasklet {
 

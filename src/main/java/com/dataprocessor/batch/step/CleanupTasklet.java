@@ -17,15 +17,6 @@ import org.springframework.stereotype.Component;
 import com.dataprocessor.batch.data.EnrichedRecordRepository;
 import com.dataprocessor.batch.data.ImportRecordRepository;
 
-/**
- * STEP 4 - NETTOYAGE ET ARCHIVAGE FINAL
- *
- * Concept: Tasklet + JobExecutionContext
- *   - Lit les valeurs depuis le JobExecutionContext (passees par les steps precedents)
- *   - Effectue le nettoyage final (suppression des donnees temporaires si besoin)
- *   - Affiche un resume complet du traitement
- *   - Demonstre comment传递 des donnees entre steps via l'ExecutionContext
- */
 @Component
 public class CleanupTasklet implements Tasklet {
 
